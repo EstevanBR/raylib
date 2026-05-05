@@ -306,6 +306,18 @@ fn compileRaylib(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.
                 raylib.root_module.linkSystemLibrary("EGL", .{});
 
                 setDesktopPlatform(raylib, .android);
+            } else if (options.platform == .sdl) {
+                // SDL backend: SDL2 provides the window/EGL/GLES context.
+                // On boards like the rg35xx (Mali fbdev), the device's SDL2
+                // build owns the mali-fbdev video driver; we just link to it.
+                if (options.opengl_version == .auto) {
+                    raylib.root_module.linkSystemLibrary("GLESv2", .{});
+                    raylib.root_module.addCMacro("GRAPHICS_API_OPENGL_ES2", "");
+                }
+                raylib.root_module.linkSystemLibrary("EGL", .{});
+                raylib.root_module.linkSystemLibrary("SDL2", .{});
+
+                setDesktopPlatform(raylib, options.platform);
             } else {
                 try c_source_files.append(b.allocator, "src/rglfw.c");
 
