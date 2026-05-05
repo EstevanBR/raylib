@@ -587,7 +587,7 @@ void SetWindowState(unsigned int flags)
     }
     if (flags & FLAG_WINDOW_TOPMOST)
     {
-        SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE);
+        // SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE); // stubbed: missing on rg35xx Anbernic SDL2
     }
     if (flags & FLAG_WINDOW_ALWAYS_RUN)
     {
@@ -674,7 +674,7 @@ void ClearWindowState(unsigned int flags)
     }
     if (flags & FLAG_WINDOW_TOPMOST)
     {
-        SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE);
+        // SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE); // stubbed: missing on rg35xx Anbernic SDL2
     }
     if (flags & FLAG_WINDOW_ALWAYS_RUN)
     {
@@ -1262,7 +1262,7 @@ void OpenURL(const char *url)
 {
     // Security check to (partially) avoid malicious code
     if (strchr(url, '\'') != NULL) TRACELOG(LOG_WARNING, "SYSTEM: Provided URL could be potentially malicious, avoid [\'] character");
-    else SDL_OpenURL(url);
+    // else SDL_OpenURL(url); // stubbed: missing on rg35xx Anbernic SDL2
 }
 
 //----------------------------------------------------------------------------------
@@ -1729,7 +1729,7 @@ void PollInputEvents(void)
             {
                 int button = -1;
 
-                switch (event.gbutton.button)
+                switch (event.cbutton.button)
                 {
                     case SDL_CONTROLLER_BUTTON_Y: button = GAMEPAD_BUTTON_RIGHT_FACE_UP; break;
                     case SDL_CONTROLLER_BUTTON_B: button = GAMEPAD_BUTTON_RIGHT_FACE_RIGHT; break;
@@ -1757,7 +1757,7 @@ void PollInputEvents(void)
                 {
                     for (int i = 0; i < MAX_GAMEPADS; i++)
                     {
-                        if (platform.gamepadId[i] == event.gbutton.which)
+                        if (platform.gamepadId[i] == event.cbutton.which)
                         {
                             CORE.Input.Gamepad.currentButtonState[i][button] = 1;
                             CORE.Input.Gamepad.lastButtonPressed = button;
@@ -1770,7 +1770,7 @@ void PollInputEvents(void)
             {
                 int button = -1;
 
-                switch (event.gbutton.button)
+                switch (event.cbutton.button)
                 {
                     case SDL_CONTROLLER_BUTTON_Y: button = GAMEPAD_BUTTON_RIGHT_FACE_UP; break;
                     case SDL_CONTROLLER_BUTTON_B: button = GAMEPAD_BUTTON_RIGHT_FACE_RIGHT; break;
@@ -1798,7 +1798,7 @@ void PollInputEvents(void)
                 {
                     for (int i = 0; i < MAX_GAMEPADS; i++)
                     {
-                        if (platform.gamepadId[i] == event.gbutton.which)
+                        if (platform.gamepadId[i] == event.cbutton.which)
                         {
                             CORE.Input.Gamepad.currentButtonState[i][button] = 0;
                             if (CORE.Input.Gamepad.lastButtonPressed == button) CORE.Input.Gamepad.lastButtonPressed = 0;
@@ -2037,14 +2037,25 @@ int InitPlatform(void)
         platform.gamepadId[i] = -1; // Set all gamepad initial instance ids as invalid to not conflict with instance id zero
     }
 
+#if defined(USING_VERSION_SDL3)
     int numJoysticks = 0;
     SDL_JoystickID *joysticks = SDL_GetJoysticks(&numJoysticks); // array of joystick IDs, they do not start from 0
+#else
+    int numJoysticks = SDL_NumJoysticks();
+    int joysticks_dummy = 1; // sentinel so the `if (joysticks)` check passes
+    int *joysticks = &joysticks_dummy;
+    #define joysticks(i) (i) // SDL2: SDL_GameControllerOpen takes a 0-based device index
+#endif
 
     if (joysticks)
     {
         for (int i = 0; (i < numJoysticks) && (i < MAX_GAMEPADS); i++)
         {
+#if defined(USING_VERSION_SDL3)
             platform.gamepad[i] = SDL_GameControllerOpen(joysticks[i]);
+#else
+            platform.gamepad[i] = SDL_GameControllerOpen(i);
+#endif
             platform.gamepadId[i] = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(platform.gamepad[i]));
 
             if (platform.gamepad[i])
@@ -2058,7 +2069,9 @@ int InitPlatform(void)
             }
             else TRACELOG(LOG_WARNING, "PLATFORM: Unable to open game controller [ERROR: %s]", SDL_GetError());
         }
+#if defined(USING_VERSION_SDL3)
         SDL_free(joysticks);
+#endif
     }
 
     // Disable mouse events being interpreted as touch events
