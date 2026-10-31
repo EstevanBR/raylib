@@ -533,6 +533,15 @@ fn compileRaylib(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.
 
             if (options.platform == .sdl2) {
                 raylib_mod.addCMacro("USING_SDL2_PACKAGE", "");
+                // rg35xx (Mali fbdev): the device's SDL2 build owns the
+                // mali-fbdev video driver's EGL/GLES context; we just link
+                // to it. Desktop-GL sdl2 usage (opengl_version left .auto
+                // or set to a gl_* variant) doesn't need these.
+                if (options.opengl_version == .gles_2 or options.opengl_version == .gles_3) {
+                    raylib_mod.linkSystemLibrary("GLESv2", .{});
+                    raylib_mod.linkSystemLibrary("EGL", .{});
+                }
+                raylib_mod.linkSystemLibrary("SDL2", .{});
             }
             if (options.platform == .sdl3) {
                 raylib_mod.addCMacro("USING_SDL3_PACKAGE", "");

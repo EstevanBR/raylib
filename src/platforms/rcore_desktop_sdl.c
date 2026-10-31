@@ -589,7 +589,7 @@ void SetWindowState(unsigned int flags)
     }
     if (FLAG_IS_SET(flags, FLAG_WINDOW_TOPMOST))
     {
-        SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE);
+        // SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE); // stubbed: missing on rg35xx Anbernic SDL2
     }
     if (FLAG_IS_SET(flags, FLAG_WINDOW_ALWAYS_RUN))
     {
@@ -674,7 +674,7 @@ void ClearWindowState(unsigned int flags)
     }
     if (FLAG_IS_SET(flags, FLAG_WINDOW_TOPMOST))
     {
-        SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE);
+        // SDL_SetWindowAlwaysOnTop(platform.window, SDL_FALSE); // stubbed: missing on rg35xx Anbernic SDL2
     }
     if (FLAG_IS_SET(flags, FLAG_WINDOW_TRANSPARENT))
     {
@@ -1344,7 +1344,7 @@ void OpenURL(const char *url)
         // Only allow URL starting with "http://" or "https://" protocols
         TRACELOG(LOG_WARNING, "SYSTEM: Provided URL must start with 'http://' or 'https://' protocols");
     }
-    else SDL_OpenURL(url);
+    // else SDL_OpenURL(url); // stubbed: missing on rg35xx Anbernic SDL2
 }
 
 //----------------------------------------------------------------------------------
